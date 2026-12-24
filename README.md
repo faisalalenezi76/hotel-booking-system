@@ -21,7 +21,8 @@ I built it with **Python and Flask** for **IS201** while studying Information Sy
 - **Dashboard** showing live room availability and the most recent bookings
 
 **Under the hood**
-- **Session-based authentication** with Flask's signed session cookie
+- **Session-based authentication** with Flask's signed session cookie, and **salted password hashing** (Werkzeug scrypt)
+- **CSRF protection** on every form, plus server-side validation of all booking input
 - **SQLite database** created automatically on first run, with sample room types
 - **Parameterized SQL queries** everywhere, which prevents SQL injection
 - **Jinja2 template inheritance:** every page extends one `base.html` layout with a shared header, navbar, breadcrumb and footer
@@ -93,28 +94,49 @@ python app.py
 
 Then open **http://127.0.0.1:5000**.
 
-A demo admin account is created automatically: **`admin@ohbs.com` / `admin123`**. It exists for local testing only (see the security notes below).
+On the first run the terminal prints a **randomly generated admin password** (shown only once):
 
-## Security review
+```
+[setup] Admin account created: admin@ohbs.com / <random password>  (shown only once)
+```
 
-I'm studying cybersecurity, so I went back over this project as if I were testing someone else's application. Here is what holds up and what I would fix.
+Optional environment variables:
 
-**What's already done right**
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Key that signs session cookies. Set a long random value in any shared or deployed setup. Without it, a new random key is made each time the server starts. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Choose the admin account instead of getting a random password |
+| `FLASK_DEBUG=1` | Turn on Flask's debugger, for local development only |
+
+## Security review and fixes
+
+I'm studying cybersecurity, so after finishing the course version I reviewed the app as if I were testing someone else's code, then fixed what I found. The first commit is the original course submission. The **"Security fixes"** commit holds the changes, so you can compare them on GitHub.
+
+**Already right in the original**
 - **No SQL injection.** Every query uses `?` placeholders instead of putting user input into SQL strings.
-- **Server-side access control.** `/book` checks for a logged-in session and `/admin` checks the role on the server, not just by hiding links.
-- **Signed sessions.** Flask signs the session cookie, so a user can't simply edit it to become an admin without the secret key.
+- **Server-side access control.** `/book` checks for a logged-in session and `/admin` checks the role on the server.
 
-**What I would fix before real use**
+**Found and fixed**
 
-| Issue | Risk | Fix |
+| Issue in the original | Risk | What I changed |
 |---|---|---|
-| **Passwords stored in plain text** | Anyone who gets the database file can read every user's password, which people often reuse elsewhere. | Hash with `werkzeug.security.generate_password_hash` / `check_password_hash` (or bcrypt/argon2) and look the user up by email only. |
-| **Hard-coded `secret_key`** | Anyone who reads the source can forge a session cookie with `role = admin`. | Load a long random key from an environment variable (`os.environ["SECRET_KEY"]`). |
-| **Default admin `admin123`** | A well-known default credential. | Create the admin with a setup command or an environment variable and force a strong password. |
-| **`debug=True`** | Flask's interactive debugger allows code execution if the app is ever reachable by others. | Turn debug off outside development and run behind a production server (gunicorn / waitress). |
-| **No CSRF tokens** | Another site could make a logged-in user submit a booking without knowing it. | Add Flask-WTF `CSRFProtect`. |
-| **Booking input isn't validated** | A check-out date before check-in gives a negative total. An unknown room type crashes the request. Availability can drop below zero. | Validate dates and room type on the server, and check `available > 0` in the same `UPDATE` statement. |
-| **No login rate limiting** | Passwords can be brute-forced. | Add Flask-Limiter and lock accounts after repeated failures. |
+| **Passwords stored in plain text** | Anyone who gets the database file can read every password, and people often reuse passwords elsewhere. | Passwords are stored as **salted scrypt hashes** (`generate_password_hash`). Login looks the user up by email and checks the hash. Old plain-text rows still work and are **upgraded to a hash automatically** at the next login. |
+| **Hard-coded `secret_key`** | Anyone who reads the source can forge a session cookie with `role = admin`. | The key comes from the `SECRET_KEY` environment variable, or a random key is made at startup. The session cookie is also `HttpOnly` and `SameSite=Lax`. |
+| **Default admin `admin123`** | A well-known default password. | The admin password comes from `ADMIN_PASSWORD` or is randomly generated and printed once. |
+| **`debug=True`** | Flask's interactive debugger allows code execution if the app is ever reachable by others. | Debug is off unless `FLASK_DEBUG=1` is set. |
+| **No CSRF tokens** | Another website could make a logged-in user submit a booking without knowing it. | Every form carries a random per-session token. Any POST without the matching token gets `400 Bad Request` (checked with a constant-time comparison). |
+| **Booking input not validated** | A check-out before check-in gave a negative total. An unknown room type crashed the request. Availability could go below zero. | Dates, guest count and room type are checked on the server. The price is read from the database instead of a hard-coded list. A room is taken with `UPDATE ... WHERE available > 0`, so it can't be overbooked. |
+| **Session kept across login** | Session fixation | The session is cleared and rebuilt at login. |
+| **Admin link shown to every user** | Advertises the admin page | The link only appears for admins. The server-side check was already there. |
+
+Minimum password length also went from 6 to 8 characters.
+
+I checked the fixes with an automated test run in a scratch copy, 24 checks in total. It covered legacy-password login and upgrade, rejected CSRF tokens, the old `admin123` no longer working, every booking validation rule, and refusing a fully booked room.
+
+**Still to do before real deployment**
+- **Login rate limiting / account lockout** (for example Flask-Limiter) against password guessing
+- Run behind a production server (waitress / gunicorn) with **HTTPS**, and set `SESSION_COOKIE_SECURE=True`
+- Per-date room availability. Rooms are currently counted as a single pool rather than per night.
 
 ---
 

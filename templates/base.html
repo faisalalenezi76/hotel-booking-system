@@ -26,7 +26,9 @@
                     <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
                     <li class="nav-item"><a class="nav-link" href="/search">Search Rooms</a></li>
                     {% if session.user_id %}
+                        {% if session.role == 'admin' %}
                         <li class="nav-item"><a class="nav-link" href="/admin">Admin</a></li>
+                        {% endif %}
                         <li class="nav-item"><a class="nav-link" href="/logout">Logout ({{ session.user_name }})</a></li>
                     {% else %}
                         <li class="nav-item"><a class="nav-link" href="/login">Login</a></li>
