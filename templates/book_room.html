@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Book Room{% endblock %}
+{% block breadcrumb %}Home > Book Room{% endblock %}
+
+{% block content %}
+<h2>Complete Your Booking</h2>
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label>Room Type</label>
+                <input type="text" class="form-control" value="{{ room }}" readonly>
+                <input type="hidden" name="room_type" value="{{ room }}">
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Check-in Date</label>
+                    <input type="date" name="checkin" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label>Check-out Date</label>
+                    <input type="date" name="checkout" class="form-control" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label>Number of Guests</label>
+                <select name="guests" class="form-control" required>
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success btn-lg w-100">Confirm Booking</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

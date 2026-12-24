@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block breadcrumb %}Home > Admin Dashboard{% endblock %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5>Room Status</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><th>Type</th><th>Price</th><th>Available</th></tr>
+                    {% for r in rooms %}
+                    <tr><td>{{ r[1] }}</td><td>${{ r[2] }}</td><td>{{ r[3] }}</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5>Recent Bookings</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><th>ID</th><th>Room</th><th>Check-in</th><th>Total</th></tr>
+                    {% for b in bookings[:10] %}
+                    <tr><td>{{ b[0] }}</td><td>{{ b[2] }}</td><td>{{ b[3] }}</td><td>${{ b[6] }}</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

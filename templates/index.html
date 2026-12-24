@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block breadcrumb %}Home{% endblock %}
+
+{% block content %}
+<div class="text-center my-5">
+    <h1 class="display-4">Welcome to Paradise Hotel</h1>
+    <p class="lead">Book your dream stay in just a few clicks!</p>
+    <a href="/search" class="btn btn-primary btn-lg">Search Available Rooms</a>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5>Easy Booking</h5>
+                <p>Book rooms in less than 2 minutes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5>Best Price</h5>
+                <p>No hidden charges, direct booking</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5>24/7 Support</h5>
+                <p>We're always here to help</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

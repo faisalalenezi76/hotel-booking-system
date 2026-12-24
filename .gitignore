@@ -1,0 +1,14 @@
+# local database (created on first run, may contain real accounts)
+database.db
+*.db
+
+# Visual Studio / editor files
+.vs/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env

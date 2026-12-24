@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Search Rooms{% endblock %}
+{% block breadcrumb %}Home > Search Rooms{% endblock %}
+
+{% block content %}
+<h2>Available Rooms</h2>
+<form class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label>Check-in</label>
+        <input type="date" name="checkin" class="form-control" value="{{ checkin or '' }}" required>
+    </div>
+    <div class="col-md-4">
+        <label>Check-out</label>
+        <input type="date" name="checkout" class="form-control" value="{{ checkout or '' }}" required>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+</form>
+
+<div class="row">
+    {% for room in rooms %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5>{{ room[1] }}</h5>
+                <p><strong>Price:</strong> ${{ room[2] }} / night</p>
+                <p><strong>Available:</strong> {{ room[3] }} rooms</p>
+                <a href="/book?room={{ room[1] }}" class="btn btn-success">Book Now</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
