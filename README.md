@@ -4,6 +4,8 @@ A web application for a fictional hotel. Guests can create an account, browse av
 
 I built it with **Python and Flask** for **IS201** while studying Information Systems / Cybersecurity at Prince Sultan University.
 
+📄 **Project documents:** [Project report (PDF)](docs/IS201-Project-Report.pdf) · [Presentation slides (PDF)](docs/IS201-Presentation.pdf). They cover the problem statement, objectives, current vs proposed system, and the system design diagrams.
+
 ![Home page](screenshots/home.png)
 
 ---
@@ -80,6 +82,7 @@ hotel-booking-system/
 │   ├── login.html, register.html
 │   └── admin_dashboard.html
 ├── static/                logo.png, style.css
+├── docs/                  IS201 project report and presentation (PDF)
 └── screenshots/           Images used in this README
 ```
 
